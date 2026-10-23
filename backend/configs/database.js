@@ -7,7 +7,7 @@ async function connectDB() {
       console.log("Database Connected Successfully");
     });
 
-    await mongoose.connect(`${process.env.MONGODB_URL}/SocialAppDB`);
+    await mongoose.connect(`${process.env.MONGODB_URL}`);
   } catch (error) {
     console.error("Database Connection Failed:", error.message);
     process.exit(1);

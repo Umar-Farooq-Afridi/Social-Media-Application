@@ -7,12 +7,12 @@ const PORT = process.env.PORT || 4000;
 
 async function startServer() {
   try {
-    console.log("\n=============================================");
+    console.log("\n=========================================");
     await connectDB();
 
     app.listen(PORT, () => {
       console.log(`Server running at http://localhost:${PORT}`);
-      console.log("=============================================\n");
+      console.log("=========================================\n");
     });
   } catch (error) {
     console.error("Failed to start server:", error);
