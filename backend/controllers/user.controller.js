@@ -124,3 +124,36 @@ export const discoverUsers = async (request, response) => {
     response.status(500).json({ success: false, message: error.message });
   }
 };
+
+// Follow User controller function
+export const followUser = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { id } = request.body;
+
+    const user = await User.findById(userId);
+
+    if (user.following.includes(id)) {
+      return response.status(400).json({
+        success: false,
+        message: "You are already following this user.",
+      });
+    }
+
+    // adding user(id) to your(userId) following list
+    user.following.push(id);
+    await user.save();
+
+    // adding you(userId) to that user (id) followers list
+    const toUser = await User.findById(id);
+    toUser.followers.push(userId);
+    await toUser.save();
+
+    response
+      .status(200)
+      .json({ success: true, message: "You are following this User" });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
