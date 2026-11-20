@@ -144,7 +144,7 @@ export const followUser = async (request, response) => {
     user.following.push(id);
     await user.save();
 
-    // adding you(userId) to that user (id) followers list
+    // adding you(userId) to that user(id) followers list
     const toUser = await User.findById(id);
     toUser.followers.push(userId);
     await toUser.save();
@@ -152,6 +152,33 @@ export const followUser = async (request, response) => {
     response
       .status(200)
       .json({ success: true, message: "You are following this User" });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// UnFollow User controller function
+export const unfollowUser = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { id } = request.body;
+
+    const user = await User.findById(userId);
+
+    // removing user(id) from your(userId) following list
+    user.following = user.following.filter((user) => user !== id);
+    await user.save();
+
+    // removing you(userId) from that user(id) followers list
+    const toUser = await User.findById(id);
+    toUser.followers = toUser.followers.filter((user) => user !== userId);
+    await toUser.save();
+
+    response.status(200).json({
+      success: true,
+      message: "You are no longer following this User",
+    });
   } catch (error) {
     console.log(error);
     response.status(500).json({ success: false, message: error.message });
