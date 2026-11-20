@@ -1,4 +1,3 @@
-import { format } from "path";
 import imagekit from "../configs/imageKit.js";
 import User from "../models/user.model.js";
 import fs from "fs";
@@ -46,7 +45,7 @@ export const updateUserData = async (request, response) => {
     const profile = request.files.profile && request.files.profile[0];
     const cover = request.files.cover && request.files.cover[0];
 
-    // optimized profile image
+    // optimized profile image with imagekit
     if (profile) {
       const buffer = fs.readFileSync(profile.path);
       const res = await imagekit.upload({
@@ -66,7 +65,7 @@ export const updateUserData = async (request, response) => {
       updatedData.profile_picture = url;
     }
 
-    // optimized cover image
+    // optimized cover image with imagekit
     if (cover) {
       const buffer = fs.readFileSync(cover.path);
       const res = await imagekit.upload({
@@ -95,6 +94,31 @@ export const updateUserData = async (request, response) => {
       user,
       message: "Profile updated successfully",
     });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Discover User: find users using username, email, location or name
+export const discoverUsers = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { input } = request.body;
+
+    const allUsers = await User.find({
+      $or: [
+        { username: new RegExp(input, "i") },
+        { eamil: new RegExp(input, "i") },
+        { full_name: new RegExp(input, "i") },
+        { location: new RegExp(input, "i") },
+      ],
+    });
+
+    // remove the login user
+    const filteredUsers = allUsers.filter((user) => user._id !== userId);
+
+    response.status(200).json({ success: true, user: filteredUsers });
   } catch (error) {
     console.log(error);
     response.status(500).json({ success: false, message: error.message });
