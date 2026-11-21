@@ -24,7 +24,7 @@ export const getUserData = async (request, response) => {
 export const updateUserData = async (request, response) => {
   try {
     const { userId } = request.auth();
-    const { username, bio, location, full_name } = request.body;
+    let { username, bio, location, full_name } = request.body;
 
     const tempUser = await User.findById(userId);
 
@@ -33,7 +33,7 @@ export const updateUserData = async (request, response) => {
 
     // adding new username
     if (tempUser.username !== username) {
-      const user = User.findOne({ username });
+      const user = await User.findOne({ username });
       if (user) {
         // we will change username if it is already ktaken
         username = tempUser.username;

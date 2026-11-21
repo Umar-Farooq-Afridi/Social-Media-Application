@@ -5,7 +5,7 @@ import {
   getUserData,
   unfollowUser,
   updateUserData,
-} from "../controllers/userController.js";
+} from "../controllers/user.controller.js";
 import { protect } from "../middlewares/auth.js";
 import { upload } from "../configs/multer.js";
 
