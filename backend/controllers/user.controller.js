@@ -1,4 +1,5 @@
 import imagekit from "../configs/imageKit.js";
+import Connection from "../models/connection.model.js";
 import User from "../models/user.model.js";
 import fs from "fs";
 
@@ -179,6 +180,127 @@ export const unfollowUser = async (request, response) => {
       success: true,
       message: "You are no longer following this User",
     });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Send Connection request
+export const sendConnectionRequest = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { id } = request.body;
+
+    // check if user has send more then 20 connection requests in last 24 hours
+    const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const connectionRequests = await Connection.find({
+      from_user_id: userId,
+      created_at: { $gt: last24Hours },
+    });
+
+    const allowedConnectionRequests = 20;
+    if (connectionRequests.length >= allowedConnectionRequests) {
+      return response.status(400).json({
+        success: false,
+        message:
+          "You have send more then 20 connection requests in last 24 hours.",
+      });
+    }
+
+    // check if users are already connected
+    const connection = await Connection.findOne({
+      $or: [
+        { from_user_id: userId, to_user_id: id },
+        { from_user_id: id, to_user_id: userId },
+      ],
+    });
+
+    if (!connection) {
+      await Connection.create({ from_user_id: userId }, { to_user_id: id });
+      return response.status(200).json({
+        success: true,
+        message: "Connection request send successfully.",
+      });
+    } else if (connection && connection.status === "accepted") {
+      return response.status(400).json({
+        success: false,
+        message: "You are already connected with this user",
+      });
+    }
+
+    return response.status(400).json({
+      success: false,
+      message: "Connection request pending.",
+    });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Get User Connections
+export const getUserConnections = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const user = await User.findById(userId).populate(
+      "connections followers following",
+    );
+
+    const connections = user.collections;
+    const followers = user.followers;
+    const following = user.following;
+
+    const pendingConnections = await Connection.find({
+      to_user_id: userId,
+      status: "pending",
+    })
+      .populate("from_user_id")
+      .map((connection) => connection.from_user_id);
+
+    response.status(200).json({
+      success: true,
+      connections,
+      followers,
+      following,
+      pendingConnections,
+    });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Accept User Connections
+export const acceptUserConnections = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { id } = request.body;
+
+    const connection = await Connection.findOne({
+      from_user_id: id,
+      to_user_id: userId,
+    });
+
+    if (!connection) {
+      response
+        .status(404)
+        .json({ success: false, message: "Connection not found." });
+    }
+
+    const user = await User.findById(userId);
+    user.connections.push(id);
+    await user.save();
+
+    const toUser = await User.findById(id);
+    toUser.connections.push(userId);
+    await toUser.save();
+
+    connection.status = "accepted";
+    await connection.save();
+    response
+      .status(200)
+      .json({ success: true, message: "Connection accepted successfully." });
   } catch (error) {
     console.log(error);
     response.status(500).json({ success: false, message: error.message });

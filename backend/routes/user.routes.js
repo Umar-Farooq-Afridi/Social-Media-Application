@@ -1,8 +1,11 @@
 import express from "express";
 import {
+  acceptUserConnections,
   discoverUsers,
   followUser,
+  getUserConnections,
   getUserData,
+  sendConnectionRequest,
   unfollowUser,
   updateUserData,
 } from "../controllers/user.controller.js";
@@ -22,7 +25,12 @@ userRouter.post(
   updateUserData,
 );
 userRouter.post("/discover", protect, discoverUsers);
+
 userRouter.post("/follow", protect, followUser);
 userRouter.post("/unfollow", protect, unfollowUser);
+
+userRouter.post("/connect", protect, sendConnectionRequest);
+userRouter.post("/accept", protect, acceptUserConnections);
+userRouter.post("/connections", protect, getUserConnections);
 
 export default userRouter;
