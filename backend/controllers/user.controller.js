@@ -2,6 +2,7 @@ import imagekit from "../configs/imageKit.js";
 import Connection from "../models/connection.model.js";
 import User from "../models/user.model.js";
 import fs from "fs";
+import Post from "../models/post.model.js";
 
 // get user data through user id
 export const getUserData = async (request, response) => {
@@ -301,6 +302,27 @@ export const acceptUserConnections = async (request, response) => {
     response
       .status(200)
       .json({ success: true, message: "Connection accepted successfully." });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// get user profile
+export const getUserProfiles = async (request, response) => {
+  try {
+    const { profileId } = request.body;
+    const profile = await User.findById(profileId);
+
+    if (!profile) {
+      return response
+        .status(404)
+        .json({ success: false, message: "Profile not found." });
+    }
+
+    const posts = await Post.find({ user: profileId }).populate("user");
+
+    response.status(200).json({ success: true, profile, posts });
   } catch (error) {
     console.log(error);
     response.status(500).json({ success: false, message: error.message });

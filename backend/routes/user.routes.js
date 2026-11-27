@@ -5,6 +5,7 @@ import {
   followUser,
   getUserConnections,
   getUserData,
+  getUserProfiles,
   sendConnectionRequest,
   unfollowUser,
   updateUserData,
@@ -32,5 +33,6 @@ userRouter.post("/unfollow", protect, unfollowUser);
 userRouter.post("/connect", protect, sendConnectionRequest);
 userRouter.post("/accept", protect, acceptUserConnections);
 userRouter.post("/connections", protect, getUserConnections);
+userRouter.post("/profiles", getUserProfiles);
 
 export default userRouter;
