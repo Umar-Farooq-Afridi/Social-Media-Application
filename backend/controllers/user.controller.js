@@ -3,6 +3,7 @@ import Connection from "../models/connection.model.js";
 import User from "../models/user.model.js";
 import fs from "fs";
 import Post from "../models/post.model.js";
+import { inngest } from "../inngest/index.js";
 
 // get user data through user id
 export const getUserData = async (request, response) => {
@@ -218,7 +219,17 @@ export const sendConnectionRequest = async (request, response) => {
     });
 
     if (!connection) {
-      await Connection.create({ from_user_id: userId }, { to_user_id: id });
+      const newConnection = await Connection.create(
+        { from_user_id: userId },
+        { to_user_id: id },
+      );
+
+      // schedule connection request reminder email after 24 hours when the connection is pending
+      await inngest.send({
+        name: "app/connection-request",
+        data: { connectionId: newConnection._id },
+      });
+
       return response.status(200).json({
         success: true,
         message: "Connection request send successfully.",

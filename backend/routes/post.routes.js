@@ -5,7 +5,7 @@ import {
   addPost,
   getFeedPosts,
   likePost,
-} from "../controllers/postController.js";
+} from "../controllers/post.controller.js";
 
 const postRouter = express.Router();
 

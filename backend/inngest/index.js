@@ -9,7 +9,7 @@ export const inngest = new Inngest({ id: "pingup-app" });
 
 // Inngest function to save user data in database
 const syncUserCreation = inngest.createFunction(
-  { id: "sync-user-from-clerk", triggers: [{ event: "clerk/user.created" }] },
+  { id: "sync-user-from-clerk", triggers: { event: "clerk/user.created" } },
 
   async ({ event }) => {
     const { id, first_name, last_name, email_addresses, image_url } =
@@ -38,7 +38,7 @@ const syncUserCreation = inngest.createFunction(
 
 // Inngest function to update user data in database
 const syncUserUpdation = inngest.createFunction(
-  { id: "update-user-from-clerk", triggers: [{ event: "clerk/user.updated" }] },
+  { id: "update-user-from-clerk", triggers: { event: "clerk/user.updated" } },
 
   async ({ event }) => {
     const { id, first_name, last_name, email_addresses, image_url } =
@@ -56,7 +56,7 @@ const syncUserUpdation = inngest.createFunction(
 
 // Inngest function to delete user data in database
 const syncUserDeletion = inngest.createFunction(
-  { id: "delete-user-with-clerk", triggers: [{ event: "clerk/user.deleted" }] },
+  { id: "delete-user-with-clerk", triggers: { event: "clerk/user.deleted" } },
 
   async ({ event }) => {
     const { id } = event.data;
@@ -67,8 +67,10 @@ const syncUserDeletion = inngest.createFunction(
 
 // Inngest function to send reminder when a new connection request is added
 const sendNewConnectionRequestReminder = inngest.createFunction(
-  { id: "send-new-connection-request-reminder" },
-  { event: "app/connection-request" },
+  {
+    id: "send-new-connection-request-reminder",
+    triggers: { event: "app/connection-request" },
+  },
 
   async ({ event, step }) => {
     const { connectionId } = event.data;
@@ -83,10 +85,12 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
         <div style="font-family: Arial, sans-serif; padding: 20px;">
           <h2>Hi ${connection.to_user_id.full_name},</h2>
           <p>
-            You have a new connection request from ${connection.from_user_id.full_name} - @${connection.from_user_id.username}
+            You have a new connection request from ${connection.from_user_id.full_name} - 
+            @${connection.from_user_id.username}
           </p>
           <p>
-            Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> to accept or reject the request
+            Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> 
+            to accept or reject the request
           </p>
           <br/>
           <p>
@@ -114,10 +118,12 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
           <div style="font-family: Arial, sans-serif; padding: 20px;">
             <h2>Hi ${connection.to_user_id.full_name},</h2>
             <p>
-              You have a new connection request from ${connection.from_user_id.full_name} - @${connection.from_user_id.username}
+              You have a new connection request from ${connection.from_user_id.full_name} - 
+              @${connection.from_user_id.username}
             </p>
             <p>
-              Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> to accept or reject the request
+              Click <a href="${process.env.FRONTEND_URL}/connections" style="color: #10b981;">here</a> 
+              to accept or reject the request
             </p>
             <br/>
             <p>
@@ -136,8 +142,7 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
 
 // Inngest function to delete story after 24 hours
 const deleteStory = inngest.createFunction(
-  { id: "story-delete" },
-  { event: "app/story.delete" },
+  { id: "story-delete", triggers: { event: "app/story.delete" } },
 
   async ({ event, step }) => {
     const { storyId } = event.data;
