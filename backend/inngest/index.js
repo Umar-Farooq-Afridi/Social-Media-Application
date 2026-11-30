@@ -2,6 +2,7 @@ import { Inngest } from "inngest";
 import User from "../models/user.model.js";
 import Connection from "../models/connection.model.js";
 import sendEmail from "../configs/nodeMailer.js";
+import Story from "../models/story.model.js";
 
 // Create an Inngest client
 export const inngest = new Inngest({ id: "pingup-app" });
@@ -133,10 +134,28 @@ const sendNewConnectionRequestReminder = inngest.createFunction(
   },
 );
 
+// Inngest function to delete story after 24 hours
+const deleteStory = inngest.createFunction(
+  { id: "story-delete" },
+  { event: "app/story.delete" },
+
+  async ({ event, step }) => {
+    const { storyId } = event.data;
+    const in24Hours = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await step.sleepUntil("wait-for-24-hours", in24Hours);
+    await step.run("delete-story", async () => {
+      await Story.findByIdAndDelete(storyId);
+      return { message: "Story deleted." };
+    });
+  },
+);
+
 // Export all Inngest functions
 export const functions = [
   syncUserCreation,
   syncUserUpdation,
   syncUserDeletion,
   sendNewConnectionRequestReminder,
+  deleteStory,
 ];

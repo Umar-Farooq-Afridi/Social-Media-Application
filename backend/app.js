@@ -5,6 +5,7 @@ import { serve } from "inngest/express";
 import { clerkMiddleware } from "@clerk/express";
 import userRouter from "./routes/user.routes.js";
 import postRouter from "./routes/post.routes.js";
+import storyRouter from "./routes/story.routes.js";
 
 const app = express();
 
@@ -20,5 +21,6 @@ app.get("/", (request, response) => {
 app.use("/api/inngest", serve({ client: inngest, functions }));
 app.use("/api/user", userRouter);
 app.use("/api/post", postRouter);
+app.use("/api/story", storyRouter);
 
 export default app;

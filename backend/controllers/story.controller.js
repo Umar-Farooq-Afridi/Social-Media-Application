@@ -2,6 +2,7 @@ import fs from "fs";
 import imagekit from "../configs/imageKit.js";
 import Story from "../models/story.model.js";
 import User from "../models/user.model.js";
+import { inngest } from "../inngest/index.js";
 
 // create/add user story
 export const addUserStory = async (request, response) => {
@@ -30,6 +31,12 @@ export const addUserStory = async (request, response) => {
       media_url,
       media_type,
       background_color,
+    });
+
+    // schedule story deleteion after 24 hours
+    await inngest.send({
+      name: "app/story.delete",
+      data: { storyId: story._id },
     });
 
     response
