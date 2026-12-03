@@ -81,3 +81,33 @@ export const sendMessage = async (request, response) => {
     response.status(500).json({ success: false, message: error.message });
   }
 };
+
+// get chat messages controller function
+export const getChatMessages = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+    const { to_user_id } = request.body;
+
+    const messages = await Message.find({
+      // get both messages if userId is sender and to_user_id is reciever OR if to_user_id is sender and userId is reciever
+      $or: [
+        { from_user_id: userId, to_user_id },
+        { from_user_id: to_user_id, to_user_id: userId },
+      ],
+    }).sort({ created_at: -1 });
+
+    // mark messages as seen
+    await Message.updateMany(
+      {
+        from_user_id: to_user_id,
+        to_user_id: userId,
+      },
+      { seen: true },
+    );
+
+    response.status(200).json({ success: true, messages });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
