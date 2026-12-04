@@ -111,3 +111,19 @@ export const getChatMessages = async (request, response) => {
     response.status(500).json({ success: false, message: error.message });
   }
 };
+
+// get user recent messages controller function
+export const getUserRecentMessages = async (request, response) => {
+  try {
+    const { userId } = request.auth();
+
+    const messages = await Message.find(
+      { to_user_id: userId }.populate("from_user_id to_user_id"),
+    ).sort({ created_at: -1 });
+
+    response.status(200).json({ success: true, messages });
+  } catch (error) {
+    console.log(error);
+    response.status(500).json({ success: false, message: error.message });
+  }
+};
